@@ -397,7 +397,7 @@ class TransitModel(object):
 		big_vec_getf = _rsky._getf(self.t_supersample, self.t0, self.per, self.a,
 							  self.inc*pi/180., self.ecc, self.w*pi/180.,
 							  self.transittype, self.nthreads)
-		self.f = big_vec_getf[0:len(big_vec_getf)/4]
+		self.f = big_vec_getf[0:len(big_vec_getf)//4]
 		return self.f
 
 class TransitParams(object):
