@@ -1,5 +1,4 @@
 from __future__ import print_function
-from distutils.ccompiler import new_compiler
 import os
 import sys
 import tempfile
@@ -14,6 +13,10 @@ __all__ = ['detect']
 
 def detect():
 	"""Does this compiler support OpenMP parallelization?"""
+	#only needed here. Python 3.12 removed distutils, and importing setuptools provides it:
+	try: import setuptools
+	except ImportError: pass
+	from distutils.ccompiler import new_compiler
 	compiler = new_compiler()
 	hasopenmp = hasfunction(compiler, 'omp_get_num_threads()')
 	needs_gomp = hasopenmp

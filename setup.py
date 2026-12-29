@@ -106,7 +106,7 @@ setup(
         'Topic :: Scientific/Engineering',
         'Programming Language :: Python',
     ],
-    install_requires=['numpy>=1.16.2'],
+    install_requires=['numpy>=1.16.2', 'setuptools; python_version >= "3.12"'],
     setup_requires=['wheel', 'numpy>=1.16.2'],
     extras_require={
         'matplotlib': ['matplotlib'],
