@@ -134,11 +134,7 @@ class TransitModel(object):
 			self.twocircles=True
 
 
-		#handles the case of inverse transits (rp < 0)
-		if self.rp < 0 : 
-			self.rp = -1.*self.rp
-			params.rp = -1.*params.rp
-			self.inverse = True
+		self._handle_inverse()
 
 		if transittype == "primary": self.transittype = 1
 		else: 
@@ -166,6 +162,14 @@ class TransitModel(object):
 		
 		#Correcting phi angle to orbital motion
 		self.phi2 = self.phi + self.psi
+
+	def _handle_inverse(self):
+		"""
+		Handles the case of inverse transits (negative radii). The params of the user are not modified.
+		"""
+		if self.rp*self.rp2 < 0.: raise ValueError("rp and rp2 must have the same sign (both are negative for an inverse transit).")
+		self.inverse = bool(self.rp < 0. or self.rp2 < 0.)
+		self.rp, self.rp2 = abs(self.rp), abs(self.rp2)
 
 	def calc_err(self, plot = False):
 		"""
@@ -329,29 +333,25 @@ class TransitModel(object):
 			self.rp2=0.0
 		else: self.twocircles = True
 
-		#handles the case of inverse transits (rp < 0)
-		if self.rp < 0.: 
-			self.rp = -1.*self.rp
-			params.rp = -1.*params.rp
-			self.inverse = True
+		self._handle_inverse()
 		
 		
 		if self.transittype == 1:
 			if params.limb_dark != self.limb_dark: raise Exception("Need to reinitialize model in order to change limb darkening option")
-			if self.limb_dark == "quadratic": lc = _quadratic_ld._quadratic_ld(self.ds, params.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
-			elif self.limb_dark == "uniform": lc = _quadratic_ld._quadratic_ld(self.ds, params.rp, 0., 0., self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
-			elif self.limb_dark == "linear": lc = _quadratic_ld._quadratic_ld(self.ds, params.rp, params.u[0], 0.,self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
-			elif self.limb_dark == "nonlinear": lc = _nonlinear_ld._nonlinear_ld(self.ds, params.rp, params.u[0], params.u[1], params.u[2], params.u[3], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
-			elif self.limb_dark == "squareroot": lc = _nonlinear_ld._nonlinear_ld(self.ds, params.rp, params.u[1], params.u[0], 0., 0., self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
-			elif self.limb_dark == "logarithmic": lc = _logarithmic_ld._logarithmic_ld(self.ds, params.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
-			elif self.limb_dark == "exponential": lc = _exponential_ld._exponential_ld(self.ds, params.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
-			elif self.limb_dark == "power2": lc = _power2_ld._power2_ld(self.ds, params.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
-			elif self.limb_dark == "custom": lc = _custom_ld._custom_ld(self.ds, params.rp, params.u[0], params.u[1], params.u[2], params.u[3], params.u[4], params.u[5], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
+			if self.limb_dark == "quadratic": lc = _quadratic_ld._quadratic_ld(self.ds, self.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
+			elif self.limb_dark == "uniform": lc = _quadratic_ld._quadratic_ld(self.ds, self.rp, 0., 0., self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
+			elif self.limb_dark == "linear": lc = _quadratic_ld._quadratic_ld(self.ds, self.rp, params.u[0], 0.,self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
+			elif self.limb_dark == "nonlinear": lc = _nonlinear_ld._nonlinear_ld(self.ds, self.rp, params.u[0], params.u[1], params.u[2], params.u[3], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
+			elif self.limb_dark == "squareroot": lc = _nonlinear_ld._nonlinear_ld(self.ds, self.rp, params.u[1], params.u[0], 0., 0., self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
+			elif self.limb_dark == "logarithmic": lc = _logarithmic_ld._logarithmic_ld(self.ds, self.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
+			elif self.limb_dark == "exponential": lc = _exponential_ld._exponential_ld(self.ds, self.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
+			elif self.limb_dark == "power2": lc = _power2_ld._power2_ld(self.ds, self.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
+			elif self.limb_dark == "custom": lc = _custom_ld._custom_ld(self.ds, self.rp, params.u[0], params.u[1], params.u[2], params.u[3], params.u[4], params.u[5], self.fac, self.nthreads, self.phi2, self.Y, self.X,self.rp2,self.twocircles)
 			else: raise Exception("Invalid limb darkening option")
 
 			if self.inverse == True: lc = 2. - lc
 
-		else: lc = _eclipse._eclipse(self.ds, params.rp, params.fp, self.nthreads)			
+		else: lc = _eclipse._eclipse(self.ds, self.rp, params.fp, self.nthreads)			
 		if self.supersample_factor == 1: return lc
 		else: return np.mean(lc.reshape(-1, self.supersample_factor), axis=1)
 
