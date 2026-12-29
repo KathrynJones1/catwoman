@@ -301,7 +301,7 @@ class TransitModel(object):
 			self.psi=self.big_vector[int(len(self.big_vector)*2/4):int(len(self.big_vector)*3/4)]
 			self.X=self.big_vector[int(len(self.big_vector)*3/4):int(len(self.big_vector))]
 			new_rsky = 1
-		if params.limb_dark != self.limb_dark: self.fac = self._get_fac()
+		new_ld = params.limb_dark != self.limb_dark
 
 		#updates transit params
 		self.t0 = params.t0
@@ -336,6 +336,9 @@ class TransitModel(object):
 		self._handle_inverse()
 		
 		
+		#recalculates fac if the limb darkening law has changed
+		if new_ld and self.limb_dark != "uniform": self.fac = self._get_fac()
+
 		if self.transittype == 1:
 			if params.limb_dark != self.limb_dark: raise Exception("Need to reinitialize model in order to change limb darkening option")
 			if self.limb_dark == "quadratic": lc = _quadratic_ld._quadratic_ld(self.ds, self.rp, params.u[0], params.u[1], self.fac, self.nthreads, self.phi2, self.Y, self.X, self.rp2, self.twocircles)
