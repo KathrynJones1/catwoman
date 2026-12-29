@@ -262,6 +262,9 @@ class TransitModel(object):
 				err = np.max(np.abs(f-f0))*1.0e6
 				if err > self.max_err: fac_hi = fac	
 				else: fac_lo = fac
+				#There may be no fac with an error within 1% of max_err (e.g. for small planets, even fac = 1 is accurate enough).
+				#The error with fac_lo is always below max_err, so use that one:
+				if fac_hi/fac_lo < 1. + 1e-6: return fac_lo
 				n += 1
 				if n > 1e3: raise Exception("Convergence failure in calculation of scale factor for integration step size")
 			return fac
